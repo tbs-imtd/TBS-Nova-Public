@@ -1,0 +1,44 @@
+import { memo } from 'react';
+import { SKILLS_LIBRARY_ANCHORS } from '~/components/Tour/registry/skillsLibrary';
+import { cn } from '~/utils';
+
+interface SkillToggleProps {
+  enabled: boolean;
+  disabled: boolean;
+  onChange: () => void;
+  ariaLabel: string;
+}
+
+function SkillToggle({ enabled, disabled, onChange, ariaLabel }: SkillToggleProps) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      data-tour-anchor={SKILLS_LIBRARY_ANCHORS.activation}
+      aria-checked={enabled}
+      aria-label={ariaLabel}
+      disabled={disabled}
+      onClick={(e) => {
+        e.stopPropagation();
+        onChange();
+      }}
+      className="inline-flex h-9 items-center justify-center rounded-md px-1 transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+    >
+      <span
+        className={cn(
+          'relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors duration-200',
+          enabled ? 'bg-green-500' : 'bg-border-medium',
+        )}
+      >
+        <span
+          className={cn(
+            'pointer-events-none mt-0.5 inline-block size-4 rounded-full bg-white shadow-sm transition-transform duration-200',
+            enabled ? 'translate-x-[1.125rem]' : 'translate-x-0.5',
+          )}
+        />
+      </span>
+    </button>
+  );
+}
+
+export default memo(SkillToggle);

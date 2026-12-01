@@ -1,0 +1,27 @@
+# gitleaks configuration for the public repository: the default rule set, plus narrow
+# allowlists for test fixtures and for upstream LibreChat's documented example values.
+# Any real secret outside these paths fails the "Secret scan" workflow.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and known upstream example values"
+paths = [
+  '''(^|/)__tests__/''',
+  '''(^|/)tests?/''',
+  '''(^|/)specs?/''',
+  '''\.(spec|test)\.(c|m)?[jt]sx?$''',
+  '''(^|/)test_[^/]*\.py$''',
+  '''(^|/)[^/]*_test\.py$''',
+  '''(^|/)fixtures?/''',
+  '''(^|/)telemetry-test-suite\.ts$''',
+  # Development container compose files (local-only, documented throwaway keys)
+  '''(^|/)\.devcontainer/''',
+  # Upstream LibreChat list of insecure default values that the app refuses at startup
+  '''(^|/)packages/api/src/app/checks\.ts$''',
+  # Content hashes of an OpenAPI baseline, not credentials
+  '''(^|/)code-executer/docs/openshell/README\.md$''',
+  # Test env example with throwaway values
+  '''(^|/)api/test/\.env\.test\.example$''',
+]

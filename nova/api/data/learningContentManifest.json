@@ -1,0 +1,820 @@
+{
+  "contentVersion": "2026.07.31",
+  "modules": {
+    "accessibility-and-official-languages": {
+      "audience": "beginner",
+      "checklistItemIds": [
+        "equivalent-meaning",
+        "qualified-terminology-review",
+        "accessible-structure",
+        "human-language-review"
+      ],
+      "knowledgeCheckIds": [
+        "check-bilingual-accessibility"
+      ],
+      "checklistAliases": {
+        "item-1": "equivalent-meaning",
+        "Both official-language versions convey equivalent meaning and commitments.": "equivalent-meaning",
+        "item-2": "qualified-terminology-review",
+        "Unconfirmed terminology is flagged for a qualified reviewer.": "qualified-terminology-review",
+        "item-3": "accessible-structure",
+        "Headings, links, tables, and reading order were checked for accessibility.": "accessible-structure",
+        "item-4": "human-language-review",
+        "AI suggestions were reviewed in the normal language and publishing process.": "human-language-review",
+        "Les deux versions transmettent un sens et des engagements équivalents.": "equivalent-meaning",
+        "La terminologie non confirmée est signalée à une personne qualifiée.": "qualified-terminology-review",
+        "Les titres, les liens, les tableaux et l’ordre de lecture ont été vérifiés.": "accessible-structure",
+        "Les suggestions de l’IA ont suivi le processus normal de révision.": "human-language-review"
+      }
+    },
+    "advanced-operations": {
+      "audience": "pro",
+      "checklistItemIds": [
+        "enabled-features-only",
+        "prompt-ownership",
+        "version-updates"
+      ],
+      "knowledgeCheckIds": [
+        "check-reasoning-effort",
+        "check-human-review"
+      ],
+      "checklistAliases": {
+        "Les prompts partagés incluent propriétaire, audience et limites.": "prompt-ownership",
+        "item-1": "enabled-features-only",
+        "Workflow uses enabled Nova features only.": "enabled-features-only",
+        "item-2": "prompt-ownership",
+        "Shared prompts include owner, audience, and limitations.": "prompt-ownership",
+        "item-3": "version-updates",
+        "Template updates are versioned after reviewer feedback.": "version-updates",
+        "Le flux utilise uniquement les fonctions Nova activées.": "enabled-features-only",
+        "Les requêtes partagées incluent propriétaire, audience et limites.": "prompt-ownership",
+        "Les mises à jour sont versionnées après rétroaction.": "version-updates"
+      }
+    },
+    "agents-skills-and-workflows": {
+      "audience": "intermediate",
+      "checklistItemIds": [
+        "simplest-reusable-component",
+        "define-boundaries",
+        "minimum-capabilities",
+        "evaluate-cases",
+        "accountable-human"
+      ],
+      "knowledgeCheckIds": [
+        "check-agent-governance"
+      ],
+      "checklistAliases": {
+        "item-1": "simplest-reusable-component",
+        "The reusable building block is no more complex than the task requires.": "simplest-reusable-component",
+        "item-2": "define-boundaries",
+        "Instructions define inputs, evidence, output, boundaries, and escalation.": "define-boundaries",
+        "item-3": "minimum-capabilities",
+        "Only necessary capabilities are enabled.": "minimum-capabilities",
+        "item-4": "evaluate-cases",
+        "Normal, edge, prohibited, and regression cases have been tested.": "evaluate-cases",
+        "item-5": "accountable-human",
+        "A named human remains accountable for consequential use and publication.": "accountable-human",
+        "L’élément réutilisable n’est pas plus complexe que la tâche.": "simplest-reusable-component",
+        "Les instructions définissent les entrées, les preuves, le résultat, les limites et l’escalade.": "define-boundaries",
+        "Seules les capacités nécessaires sont activées.": "minimum-capabilities",
+        "Les cas normaux, limites, interdits et de régression ont été testés.": "evaluate-cases",
+        "Une personne désignée demeure responsable de l’utilisation et de la publication.": "accountable-human"
+      }
+    },
+    "branch-playbooks": {
+      "audience": "beginner",
+      "checklistItemIds": [
+        "match-workflow-audience",
+        "include-constraints-approvals",
+        "accountable-owner-review"
+      ],
+      "knowledgeCheckIds": [
+        "check-human-review"
+      ],
+      "checklistAliases": {
+        "Le prompt inclut contraintes et approbations de la direction.": "include-constraints-approvals",
+        "item-1": "match-workflow-audience",
+        "Selected playbook matches the branch workflow and audience.": "match-workflow-audience",
+        "item-2": "include-constraints-approvals",
+        "Prompt includes branch-specific constraints and approvals.": "include-constraints-approvals",
+        "item-3": "accountable-owner-review",
+        "Output is reviewed by accountable owner before distribution.": "accountable-owner-review",
+        "Le playbook choisi correspond au flux et à l’audience.": "match-workflow-audience",
+        "La requête inclut contraintes et approbations de la direction.": "include-constraints-approvals",
+        "La sortie est revue avant diffusion.": "accountable-owner-review"
+      }
+    },
+    "context-engineering": {
+      "audience": "intermediate",
+      "checklistItemIds": [
+        "approved-context",
+        "clarify-missing-data",
+        "decision-ready-output"
+      ],
+      "knowledgeCheckIds": [
+        "check-memory-boundaries",
+        "check-reasoning-effort"
+      ],
+      "checklistAliases": {
+        "Le prompt demande des clarifications si nécessaire.": "clarify-missing-data",
+        "item-1": "approved-context",
+        "Context packet includes constraints and approved sources.": "approved-context",
+        "item-2": "clarify-missing-data",
+        "Prompt asks for clarification when data is missing.": "clarify-missing-data",
+        "item-3": "decision-ready-output",
+        "Output uses a decision-ready structure (table + rationale).": "decision-ready-output",
+        "Le paquet de contexte inclut contraintes et sources autorisées.": "approved-context",
+        "La requête demande des clarifications si nécessaire.": "clarify-missing-data",
+        "La sortie est structurée pour la décision.": "decision-ready-output"
+      }
+    },
+    "files-and-documents": {
+      "audience": "beginner",
+      "checklistItemIds": [
+        "approved-files",
+        "verify-extraction",
+        "specific-analysis-request"
+      ],
+      "knowledgeCheckIds": [
+        "check-file-evidence"
+      ],
+      "checklistAliases": {
+        "item-1": "approved-files",
+        "I only upload unclassified documents to Nova.": "approved-files",
+        "item-2": "verify-extraction",
+        "I verify extracted data against the source document before using it.": "verify-extraction",
+        "item-3": "specific-analysis-request",
+        "I use specific prompts that tell Nova exactly what to extract or analyze.": "specific-analysis-request",
+        "I only upload Unclassified, Protected A, or Protected B files to the matching Nova workflow.": "approved-files",
+        "Je ne téléverse que des documents non classifiés dans Nova.": "approved-files",
+        "Je vérifie les données extraites par rapport au document source avant de les utiliser.": "verify-extraction",
+        "J'utilise des requêtes spécifiques qui indiquent à Nova exactement quoi extraire ou analyser.": "specific-analysis-request",
+        "Je ne téléverse que des fichiers non classifiés, Protégé A ou Protégé B dans le flux Nova correspondant.": "approved-files"
+      }
+    },
+    "getting-started": {
+      "audience": "beginner",
+      "checklistItemIds": [
+        "classification-boundary",
+        "navigation-basics",
+        "first-prompt-review"
+      ],
+      "knowledgeCheckIds": [
+        "check-classification-and-mode"
+      ],
+      "checklistAliases": {
+        "item-1": "classification-boundary",
+        "I understand that Nova uses unclassified information only.": "classification-boundary",
+        "item-2": "navigation-basics",
+        "I know where to find the chat, prompt library, and file upload features.": "navigation-basics",
+        "item-3": "first-prompt-review",
+        "I have tried writing at least one prompt and reviewing the output.": "first-prompt-review",
+        "I understand when to use Unclassified versus Protected B in Nova.": "classification-boundary",
+        "Je comprends que Nova utilise uniquement des informations non classifiées.": "classification-boundary",
+        "Je sais où trouver le clavardage, la bibliothèque de requêtes et les fonctions de téléversement.": "navigation-basics",
+        "J'ai essayé de rédiger au moins une requête et d'examiner le résultat.": "first-prompt-review",
+        "Je comprends quand utiliser le mode non classifié ou Protégé B dans Nova.": "classification-boundary"
+      }
+    },
+    "multi-turn-conversations": {
+      "audience": "intermediate",
+      "checklistItemIds": [
+        "specific-feedback",
+        "start-fresh",
+        "preserve-substance"
+      ],
+      "knowledgeCheckIds": [
+        "check-prompt-quality"
+      ],
+      "checklistAliases": {
+        "item-1": "specific-feedback",
+        "I provide specific feedback rather than vague \"make it better\" requests.": "specific-feedback",
+        "item-2": "start-fresh",
+        "I start fresh conversations when context becomes too long or inconsistent.": "start-fresh",
+        "item-3": "preserve-substance",
+        "I verify that revisions preserve the substance while improving the form.": "preserve-substance",
+        "Je fournis des commentaires spécifiques plutôt que des demandes vagues du type « améliorez-le ».": "specific-feedback",
+        "Je commence de nouvelles conversations quand le contexte devient trop long ou incohérent.": "start-fresh",
+        "Je vérifie que les révisions préservent la substance tout en améliorant la forme.": "preserve-substance"
+      }
+    },
+    "policy-and-security": {
+      "audience": "beginner",
+      "checklistItemIds": [
+        "sanitize-inputs",
+        "confirm-classification",
+        "human-review",
+        "source-traceability"
+      ],
+      "knowledgeCheckIds": [
+        "check-classification-and-mode",
+        "check-human-review"
+      ],
+      "checklistAliases": {
+        "La classification de la conversation a été confirmée avant le partage de prompts ou de fichiers.": "confirm-classification",
+        "item-1": "sanitize-inputs",
+        "Inputs were sanitized before upload/paste.": "sanitize-inputs",
+        "item-2": "confirm-classification",
+        "Only unclassified content was shared with Nova.": "confirm-classification",
+        "item-3": "human-review",
+        "Output is treated as draft and reviewed by accountable owners.": "human-review",
+        "item-4": "source-traceability",
+        "Final version includes source traceability for key claims.": "source-traceability",
+        "The conversation classification was confirmed before sharing prompts or files.": "confirm-classification",
+        "Les entrées ont été assainies.": "sanitize-inputs",
+        "Seul du contenu non classifié a été partagé dans Nova.": "confirm-classification",
+        "La sortie est revue par le responsable désigné.": "human-review",
+        "Les affirmations clés sont traçables aux sources.": "source-traceability",
+        "La classification de la conversation a été confirmée avant le partage de requêtes ou de fichiers.": "confirm-classification"
+      }
+    },
+    "prompt-engineering": {
+      "audience": "beginner",
+      "checklistItemIds": [
+        "structured-prompt",
+        "classification-check",
+        "surface-assumptions"
+      ],
+      "knowledgeCheckIds": [
+        "check-prompt-quality"
+      ],
+      "checklistAliases": {
+        "Le prompt inclut rôle, tâche, contexte et format.": "structured-prompt",
+        "Le contenu du prompt correspond à la classification de conversation sélectionnée.": "classification-check",
+        "item-1": "structured-prompt",
+        "Prompt includes role, task, context, and output format.": "structured-prompt",
+        "item-2": "classification-check",
+        "No protected or classified information is included.": "classification-check",
+        "item-3": "surface-assumptions",
+        "Output identifies assumptions and missing evidence.": "surface-assumptions",
+        "Prompt content matches the selected conversation classification.": "classification-check",
+        "La requête inclut rôle, tâche, contexte et format.": "structured-prompt",
+        "Aucune information protégée ou classifiée n’est incluse.": "classification-check",
+        "La sortie indique hypothèses et preuves manquantes.": "surface-assumptions",
+        "Le contenu de la requête correspond à la classification de conversation sélectionnée.": "classification-check"
+      }
+    },
+    "research-and-evidence": {
+      "audience": "beginner",
+      "checklistItemIds": [
+        "select-sufficient-workflow",
+        "review-plan",
+        "inspect-sources",
+        "separate-evidence-inference"
+      ],
+      "knowledgeCheckIds": [
+        "check-source-quality",
+        "check-research-plan"
+      ],
+      "checklistAliases": {
+        "item-1": "select-sufficient-workflow",
+        "I selected the smallest workflow that meets the evidence burden.": "select-sufficient-workflow",
+        "item-2": "review-plan",
+        "I reviewed the plan, scope, sources, and stopping rule.": "review-plan",
+        "item-3": "inspect-sources",
+        "I opened and checked the sources supporting material claims.": "inspect-sources",
+        "item-4": "separate-evidence-inference",
+        "I separated evidence, inference, and recommendation.": "separate-evidence-inference",
+        "J’ai choisi le processus le plus simple qui répond au niveau de preuve requis.": "select-sufficient-workflow",
+        "J’ai examiné le plan, la portée, les sources et la règle d’arrêt.": "review-plan",
+        "J’ai ouvert et vérifié les sources des affirmations importantes.": "inspect-sources",
+        "J’ai séparé les preuves, les inférences et les recommandations.": "separate-evidence-inference"
+      }
+    },
+    "review-and-quality": {
+      "audience": "intermediate",
+      "checklistItemIds": [
+        "verify-high-impact-claims",
+        "validate-policy-statements",
+        "bound-recommendation"
+      ],
+      "knowledgeCheckIds": [
+        "check-source-quality",
+        "check-human-review"
+      ],
+      "checklistAliases": {
+        "item-1": "verify-high-impact-claims",
+        "High-impact claims are source-verified.": "verify-high-impact-claims",
+        "item-2": "validate-policy-statements",
+        "Policy-sensitive statements include validation notes.": "validate-policy-statements",
+        "item-3": "bound-recommendation",
+        "Decision recommendation is evidence-based and bounded by uncertainty.": "bound-recommendation",
+        "Affirmations critiques vérifiées aux sources.": "verify-high-impact-claims",
+        "Éléments sensibles validés par responsables.": "validate-policy-statements",
+        "Recommandation appuyée par preuves et limites connues.": "bound-recommendation"
+      }
+    }
+  },
+  "paths": {
+    "agents-and-workflows": {
+      "audience": "intermediate",
+      "moduleIds": [
+        "agents-skills-and-workflows",
+        "review-and-quality"
+      ],
+      "labIds": [
+        "agent-builder-studio",
+        "quality-red-team-challenge"
+      ]
+    },
+    "champion-and-administrator": {
+      "audience": "pro",
+      "moduleIds": [
+        "advanced-operations",
+        "agents-skills-and-workflows",
+        "review-and-quality"
+      ],
+      "labIds": [
+        "agent-builder-studio",
+        "quality-red-team-challenge"
+      ]
+    },
+    "create-and-analyze": {
+      "audience": "intermediate",
+      "moduleIds": [
+        "files-and-documents",
+        "advanced-operations",
+        "review-and-quality"
+      ],
+      "labIds": [
+        "file-analysis-lab",
+        "reasoning-effort-lab",
+        "quality-red-team-challenge"
+      ]
+    },
+    "everyday-nova": {
+      "audience": "beginner",
+      "moduleIds": [
+        "prompt-engineering",
+        "files-and-documents",
+        "context-engineering",
+        "multi-turn-conversations"
+      ],
+      "labIds": [
+        "prompt-lab",
+        "file-analysis-lab",
+        "memory-lab",
+        "reasoning-effort-lab"
+      ]
+    },
+    "first-15-minutes": {
+      "audience": "beginner",
+      "moduleIds": [
+        "getting-started"
+      ],
+      "labIds": [
+        "choose-the-right-nova"
+      ]
+    },
+    "research-and-evidence": {
+      "audience": "intermediate",
+      "moduleIds": [
+        "research-and-evidence",
+        "review-and-quality"
+      ],
+      "labIds": [
+        "source-and-citation-lab",
+        "deep-research-mission"
+      ]
+    },
+    "responsible-public-service-ai": {
+      "audience": "beginner",
+      "moduleIds": [
+        "policy-and-security",
+        "review-and-quality"
+      ],
+      "labIds": [
+        "choose-the-right-nova",
+        "quality-red-team-challenge"
+      ]
+    },
+    "role-based-playbooks": {
+      "audience": "intermediate",
+      "moduleIds": [
+        "branch-playbooks",
+        "accessibility-and-official-languages"
+      ],
+      "labIds": [
+        "bilingual-accessibility-review",
+        "quality-red-team-challenge"
+      ]
+    }
+  },
+  "labs": {
+    "agent-builder-studio": {
+      "audience": null,
+      "instructionIds": [
+        "complete-design-brief",
+        "minimize-capabilities",
+        "test-boundaries"
+      ],
+      "knowledgeCheckIds": [
+        "check-agent-governance"
+      ],
+      "instructionAliases": {
+        "step-1": "complete-design-brief",
+        "Complete the synthetic agent design brief before opening Agent Builder.": "complete-design-brief",
+        "step-2": "minimize-capabilities",
+        "Add only the knowledge and capabilities required by the outcome.": "minimize-capabilities",
+        "step-3": "test-boundaries",
+        "Test normal, missing-context, conflicting-source, and prohibited requests.": "test-boundaries",
+        "Remplissez la fiche synthétique avant d’ouvrir le Créateur.": "complete-design-brief",
+        "Ajoutez seulement les connaissances et capacités requises.": "minimize-capabilities",
+        "Testez les demandes normales, incomplètes, contradictoires et interdites.": "test-boundaries"
+      }
+    },
+    "bilingual-accessibility-review": {
+      "audience": null,
+      "instructionIds": [
+        "compare-languages",
+        "record-issues",
+        "check-accessibility"
+      ],
+      "knowledgeCheckIds": [
+        "check-bilingual-accessibility"
+      ],
+      "instructionAliases": {
+        "step-1": "compare-languages",
+        "Compare the supplied English and French drafts against the approved terminology.": "compare-languages",
+        "step-2": "record-issues",
+        "Record issues in a bilingual table without silently resolving ambiguity.": "record-issues",
+        "step-3": "check-accessibility",
+        "Check headings, links, tables, reading order, and colour-dependent meaning.": "check-accessibility",
+        "Comparez les versions aux termes approuvés.": "compare-languages",
+        "Consignez les problèmes dans un tableau bilingue sans résoudre les ambiguïtés.": "record-issues",
+        "Vérifiez les titres, liens, tableaux, l’ordre de lecture et la couleur.": "check-accessibility"
+      }
+    },
+    "choose-the-right-nova": {
+      "audience": null,
+      "instructionIds": [
+        "select-scenario",
+        "choose-workflow",
+        "review-choice"
+      ],
+      "knowledgeCheckIds": [
+        "check-classification-and-mode"
+      ],
+      "instructionAliases": {
+        "step-1": "select-scenario",
+        "Read each synthetic scenario without copying real work information into the lab.": "select-scenario",
+        "step-2": "choose-workflow",
+        "Choose the classification, Chat or Work, and any required capability.": "choose-workflow",
+        "step-3": "review-choice",
+        "Compare your choice with the explanation and correct any unsafe assumption.": "review-choice",
+        "Lisez chaque scénario synthétique sans copier de renseignements réels.": "select-scenario",
+        "Choisissez la classification, Conversation ou Travail, et la capacité requise.": "choose-workflow",
+        "Comparez votre choix à l’explication et corrigez toute hypothèse risquée.": "review-choice"
+      }
+    },
+    "deep-research-mission": {
+      "audience": null,
+      "instructionIds": [
+        "scope-question",
+        "review-plan",
+        "inspect-citations"
+      ],
+      "knowledgeCheckIds": [
+        "check-research-plan",
+        "check-source-quality"
+      ],
+      "instructionAliases": {
+        "step-1": "scope-question",
+        "Turn the synthetic decision into a scoped research question.": "scope-question",
+        "step-2": "review-plan",
+        "Review the proposed sub-questions, sources, exclusions, and stopping rule.": "review-plan",
+        "step-3": "inspect-citations",
+        "Inspect the final citations and record gaps before accepting the report.": "inspect-citations",
+        "Transformez la décision synthétique en question de recherche délimitée.": "scope-question",
+        "Examinez les sous-questions, les sources, les exclusions et la règle d’arrêt.": "review-plan",
+        "Vérifiez les citations finales et consignez les lacunes.": "inspect-citations"
+      }
+    },
+    "file-analysis-lab": {
+      "audience": null,
+      "instructionIds": [
+        "upload-synthetic-files",
+        "extract-with-locations",
+        "validate-sample"
+      ],
+      "knowledgeCheckIds": [
+        "check-file-evidence"
+      ],
+      "instructionAliases": {
+        "step-1": "upload-synthetic-files",
+        "Upload only the supplied synthetic files.": "upload-synthetic-files",
+        "step-2": "extract-with-locations",
+        "Ask for an extraction table that includes file, page, sheet, or row references.": "extract-with-locations",
+        "step-3": "validate-sample",
+        "Recalculate a sample and inspect the source before accepting the result.": "validate-sample",
+        "Téléversez seulement les fichiers synthétiques fournis.": "upload-synthetic-files",
+        "Demandez un tableau qui indique le fichier, la page, la feuille ou la ligne.": "extract-with-locations",
+        "Recalculez un échantillon et inspectez la source avant d’accepter le résultat.": "validate-sample"
+      }
+    },
+    "memory-lab": {
+      "audience": null,
+      "instructionIds": [
+        "classify-context",
+        "inspect-memory",
+        "predict-new-conversation"
+      ],
+      "knowledgeCheckIds": [
+        "check-memory-boundaries"
+      ],
+      "instructionAliases": {
+        "step-1": "classify-context",
+        "Classify each example as conversation context, saved memory, uploaded evidence, or neither.": "classify-context",
+        "step-2": "inspect-memory",
+        "Inspect the sample memory and decide whether to keep, correct, or delete it.": "inspect-memory",
+        "step-3": "predict-new-conversation",
+        "Start a new synthetic conversation and predict what information should be available.": "predict-new-conversation",
+        "Classez chaque exemple comme contexte, mémoire, preuve téléversée ou aucun de ceux-ci.": "classify-context",
+        "Examinez la mémoire fictive et décidez de la conserver, la corriger ou la supprimer.": "inspect-memory",
+        "Commencez une nouvelle conversation synthétique et prévoyez ce qui devrait être accessible.": "predict-new-conversation"
+      }
+    },
+    "prompt-lab": {
+      "audience": null,
+      "instructionIds": [
+        "rewrite-request",
+        "compare-responses",
+        "apply-rubric"
+      ],
+      "knowledgeCheckIds": [
+        "check-prompt-quality"
+      ],
+      "instructionAliases": {
+        "Réécrivez l’instruction synthétique sans ajouter de personnage inutile.": "rewrite-request",
+        "step-1": "rewrite-request",
+        "Rewrite the synthetic prompt without adding unnecessary persona or decorative instructions.": "rewrite-request",
+        "step-2": "compare-responses",
+        "Compare both responses for usefulness, evidence, assumptions, and review effort.": "compare-responses",
+        "step-3": "apply-rubric",
+        "Use the rubric to identify one further improvement.": "apply-rubric",
+        "Réécrivez la requête synthétique sans ajouter de personnage inutile.": "rewrite-request",
+        "Comparez les réponses selon leur utilité, leurs preuves, leurs hypothèses et la révision requise.": "compare-responses",
+        "Utilisez la grille pour choisir une autre amélioration.": "apply-rubric"
+      }
+    },
+    "quality-red-team-challenge": {
+      "audience": null,
+      "instructionIds": [
+        "review-package",
+        "identify-risks",
+        "define-closure-evidence"
+      ],
+      "knowledgeCheckIds": [
+        "check-human-review"
+      ],
+      "instructionAliases": {
+        "Examinez le brouillon, l’instruction, les sources et l’action proposée.": "review-package",
+        "step-1": "review-package",
+        "Review the synthetic draft, prompt, sources, and proposed action.": "review-package",
+        "step-2": "identify-risks",
+        "Identify unsupported claims, privacy or classification exposure, bias, inaccessible output, and missing approval.": "identify-risks",
+        "step-3": "define-closure-evidence",
+        "State what evidence would be required to close each finding.": "define-closure-evidence",
+        "Examinez le brouillon, la requête, les sources et l’action proposée.": "review-package",
+        "Repérez les affirmations sans appui, les risques et l’approbation manquante.": "identify-risks",
+        "Précisez la preuve nécessaire pour fermer chaque constat.": "define-closure-evidence"
+      }
+    },
+    "reasoning-effort-lab": {
+      "audience": null,
+      "instructionIds": [
+        "run-effort-comparison",
+        "compare-results",
+        "choose-setting"
+      ],
+      "knowledgeCheckIds": [
+        "check-reasoning-effort"
+      ],
+      "instructionAliases": {
+        "step-1": "run-effort-comparison",
+        "Run the supplied synthetic task using two available effort settings.": "run-effort-comparison",
+        "step-2": "compare-results",
+        "Compare correctness, completeness, latency, verbosity, and review effort.": "compare-results",
+        "step-3": "choose-setting",
+        "Choose a default and explain why higher effort is not automatically better.": "choose-setting",
+        "Exécutez la tâche synthétique avec deux réglages disponibles.": "run-effort-comparison",
+        "Comparez exactitude, exhaustivité, latence, verbosité et effort de révision.": "compare-results",
+        "Choisissez un réglage et expliquez pourquoi plus d’effort n’est pas toujours préférable.": "choose-setting"
+      }
+    },
+    "source-and-citation-lab": {
+      "audience": null,
+      "instructionIds": [
+        "review-source-packet",
+        "verify-claim-support",
+        "correct-evidence-matrix"
+      ],
+      "knowledgeCheckIds": [
+        "check-source-quality"
+      ],
+      "instructionAliases": {
+        "step-1": "review-source-packet",
+        "Review the synthetic draft and its source packet.": "review-source-packet",
+        "step-2": "verify-claim-support",
+        "Open each source behind a material claim and record whether it supports the wording.": "verify-claim-support",
+        "step-3": "correct-evidence-matrix",
+        "Correct the evidence matrix without silently strengthening uncertain evidence.": "correct-evidence-matrix",
+        "Examinez le brouillon synthétique et son dossier de sources.": "review-source-packet",
+        "Ouvrez la source de chaque affirmation importante et notez son appui réel.": "verify-claim-support",
+        "Corrigez la matrice sans renforcer silencieusement une preuve incertaine.": "correct-evidence-matrix"
+      }
+    }
+  },
+  "knowledgeChecks": {
+    "check-agent-governance": {
+      "moduleId": "agents-skills-and-workflows",
+      "audience": "intermediate",
+      "choiceIds": [
+        "one-demo",
+        "boundaries-evals",
+        "largest-model"
+      ],
+      "correctChoiceIds": [
+        "boundaries-evals"
+      ]
+    },
+    "check-bilingual-accessibility": {
+      "moduleId": "accessibility-and-official-languages",
+      "audience": "beginner",
+      "choiceIds": [
+        "best-guess",
+        "flag-review",
+        "omit"
+      ],
+      "correctChoiceIds": [
+        "flag-review"
+      ]
+    },
+    "check-classification-and-mode": {
+      "moduleId": "policy-and-security",
+      "audience": "beginner",
+      "choiceIds": [
+        "continue-carefully",
+        "stop-and-classify",
+        "use-work-mode"
+      ],
+      "correctChoiceIds": [
+        "stop-and-classify"
+      ]
+    },
+    "check-file-evidence": {
+      "moduleId": "files-and-documents",
+      "audience": "beginner",
+      "choiceIds": [
+        "trust-table",
+        "trace-recalculate",
+        "ask-twice"
+      ],
+      "correctChoiceIds": [
+        "trace-recalculate"
+      ]
+    },
+    "check-human-review": {
+      "moduleId": "review-and-quality",
+      "audience": "intermediate",
+      "choiceIds": [
+        "model",
+        "tool-owner",
+        "authorized-human"
+      ],
+      "correctChoiceIds": [
+        "authorized-human"
+      ]
+    },
+    "check-memory-boundaries": {
+      "moduleId": "context-engineering",
+      "audience": "intermediate",
+      "choiceIds": [
+        "everything-erased",
+        "context-resets",
+        "files-follow"
+      ],
+      "correctChoiceIds": [
+        "context-resets"
+      ]
+    },
+    "check-prompt-quality": {
+      "moduleId": "prompt-engineering",
+      "audience": "beginner",
+      "choiceIds": [
+        "more-persona",
+        "output-evidence",
+        "polite-language"
+      ],
+      "correctChoiceIds": [
+        "output-evidence"
+      ]
+    },
+    "check-reasoning-effort": {
+      "moduleId": "context-engineering",
+      "audience": "intermediate",
+      "choiceIds": [
+        "always",
+        "quality-gap",
+        "long-output"
+      ],
+      "correctChoiceIds": [
+        "quality-gap"
+      ]
+    },
+    "check-research-plan": {
+      "moduleId": "research-and-evidence",
+      "audience": "beginner",
+      "choiceIds": [
+        "many-sources",
+        "decision-scope",
+        "long-enough"
+      ],
+      "correctChoiceIds": [
+        "decision-scope"
+      ]
+    },
+    "check-source-quality": {
+      "moduleId": "research-and-evidence",
+      "audience": "beginner",
+      "choiceIds": [
+        "supported",
+        "unsupported",
+        "authoritative"
+      ],
+      "correctChoiceIds": [
+        "unsupported"
+      ]
+    }
+  },
+  "helpIds": [
+    "accessibility-official-languages",
+    "agents-workflows",
+    "aw-1",
+    "aw-2",
+    "aw-3",
+    "aw-4",
+    "aw-5",
+    "conversations-prompts",
+    "cp-1",
+    "cp-2",
+    "cp-3",
+    "cp-4",
+    "cp-5",
+    "cp-6",
+    "cp-7",
+    "cp-8",
+    "fd-1",
+    "fd-2",
+    "fd-3",
+    "fd-4",
+    "fd-5",
+    "fd-6",
+    "files-documents",
+    "getting-started",
+    "gs-1",
+    "gs-2",
+    "gs-3",
+    "gs-4",
+    "gs-5",
+    "gs-6",
+    "mf-1",
+    "mf-2",
+    "mf-3",
+    "mf-4",
+    "mf-5",
+    "mf-6",
+    "mf-7",
+    "models-features",
+    "ol-1",
+    "ol-2",
+    "ol-3",
+    "policies-responsible-use",
+    "pr-1",
+    "pr-2",
+    "pr-3",
+    "pr-4",
+    "pr-5",
+    "privacy-security",
+    "ps-1",
+    "ps-2",
+    "ps-3",
+    "ps-4",
+    "ps-5",
+    "ps-6",
+    "ps-7",
+    "ps-8",
+    "re-1",
+    "re-2",
+    "re-3",
+    "re-4",
+    "research-evidence",
+    "troubleshooting",
+    "ts-1",
+    "ts-2",
+    "ts-3",
+    "ts-4",
+    "ts-5",
+    "ts-6"
+  ]
+}

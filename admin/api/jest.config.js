@@ -1,0 +1,46 @@
+const esModules = [
+  'openid-client',
+  'oauth4webapi',
+  'jose',
+  '@langchain/langgraph',
+  '@langchain/langgraph-checkpoint',
+  '@langchain/langgraph-sdk',
+  '@mistralai/mistralai',
+  '@typespec/ts-http-runtime',
+  'https-proxy-agent',
+  'http-proxy-agent',
+  'proxy-agent-negotiate',
+  'agent-base',
+  'uuid',
+  'marked',
+  'sanitize-html',
+  'htmlparser2',
+  'domhandler',
+  'domutils',
+  'domelementtype',
+  'dom-serializer',
+  'entities',
+].join('|');
+
+module.exports = {
+  testEnvironment: 'node',
+  clearMocks: true,
+  roots: ['<rootDir>'],
+  coverageDirectory: 'coverage',
+  maxWorkers: '50%',
+  testTimeout: 30000, // 30 seconds timeout for all tests
+  setupFiles: ['./test/jestSetup.js', './test/__mocks__/logger.js'],
+  moduleNameMapper: {
+    '~/(.*)': '<rootDir>/$1',
+    '~/data/auth.json': '<rootDir>/__mocks__/auth.mock.json',
+    '^openid-client/passport$': '<rootDir>/test/__mocks__/openid-client-passport.js',
+    '^openid-client$': '<rootDir>/test/__mocks__/openid-client.js',
+  },
+  transform: {
+    '\\.[jt]sx?$': [
+      'babel-jest',
+      { presets: [['@babel/preset-env', { targets: { node: 'current' } }]] },
+    ],
+  },
+  transformIgnorePatterns: [`/node_modules/(?!(${esModules})/).*/`],
+};

@@ -1,0 +1,246 @@
+{
+  "$comment": "Cross-repository contract for guardrail reviewer eligibility. Keep byte-identical in Nova and TBS-Nova-Admin (packages/data-provider/src/__fixtures__/). Nova computes `expected` from the inputs with the runtime check; the Admin Center lists and accepts exactly `expected` per classification and rejects every other catalogue id.",
+  "cases": [
+    {
+      "name": "implicit deployment policy excludes unavailable, non-chat and unpriced models",
+      "modelPolicy": true,
+      "effectivePolicy": { "source": "deployment", "billing": [] },
+      "catalogue": [
+        {
+          "id": "zeta",
+          "label": "Zeta",
+          "labelFr": "Zêta",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-5.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        },
+        {
+          "id": "alpha",
+          "label": "Alpha",
+          "endpoint": "openAI",
+          "model": "gpt-5-mini",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified"] }
+        },
+        {
+          "id": "astra",
+          "label": "Astra",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-6-astra",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        },
+        {
+          "id": "offline",
+          "label": "Offline",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-4.1",
+          "availability": "unavailable",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        },
+        {
+          "id": "agent",
+          "label": "Agent",
+          "endpoint": "agents",
+          "model": "agent-1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        }
+      ],
+      "policies": {
+        "unclassified": { "enabled": true, "allowedModels": {} },
+        "protected_b": {
+          "enabled": true,
+          "allowedModels": {
+            "azureOpenAI": ["gpt-5.1", "gpt-6-astra", "gpt-4.1"],
+            "agents": ["agent-1"]
+          }
+        }
+      },
+      "expected": {
+        "unclassified": [
+          { "id": "alpha", "label": "Alpha" },
+          { "id": "zeta", "label": "Zeta", "labelFr": "Zêta" }
+        ],
+        "protected_b": [{ "id": "zeta", "label": "Zeta", "labelFr": "Zêta" }]
+      }
+    },
+    {
+      "name": "published policy lists only billed models, including one unsupported without it",
+      "modelPolicy": true,
+      "effectivePolicy": { "source": "published", "billing": [{ "modelId": "astra" }] },
+      "catalogue": [
+        {
+          "id": "zeta",
+          "label": "Zeta",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-5.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        },
+        {
+          "id": "astra",
+          "label": "Astra",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-6-astra",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        }
+      ],
+      "policies": {
+        "unclassified": { "enabled": true, "allowedModels": {} },
+        "protected_b": {
+          "enabled": true,
+          "allowedModels": { "azureOpenAI": ["gpt-5.1", "gpt-6-astra"] }
+        }
+      },
+      "expected": {
+        "unclassified": [{ "id": "astra", "label": "Astra" }],
+        "protected_b": [{ "id": "astra", "label": "Astra" }]
+      }
+    },
+    {
+      "name": "a duplicated catalogue id is never eligible, even when every entry is",
+      "modelPolicy": true,
+      "effectivePolicy": { "source": "deployment", "billing": [] },
+      "catalogue": [
+        {
+          "id": "dup",
+          "label": "Duplicate",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-5.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        },
+        {
+          "id": "dup",
+          "label": "Duplicate",
+          "endpoint": "openAI",
+          "model": "gpt-5.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        },
+        {
+          "id": "solo",
+          "label": "Solo",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-5-mini",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        }
+      ],
+      "policies": {
+        "unclassified": { "enabled": true, "allowedModels": {} },
+        "protected_b": {
+          "enabled": true,
+          "allowedModels": { "azureOpenAI": ["gpt-5.1", "gpt-5-mini"], "openAI": ["gpt-5.1"] }
+        }
+      },
+      "expected": {
+        "unclassified": [{ "id": "solo", "label": "Solo" }],
+        "protected_b": [{ "id": "solo", "label": "Solo" }]
+      }
+    },
+    {
+      "name": "wrong classification tags and revoked policy grants are excluded per classification",
+      "modelPolicy": true,
+      "effectivePolicy": { "source": "deployment", "billing": [] },
+      "catalogue": [
+        {
+          "id": "unclass-only",
+          "label": "Unclassified only",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-5.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified"] }
+        },
+        {
+          "id": "revoked-pb",
+          "label": "Revoked PB",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-5-mini",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        },
+        {
+          "id": "revoked-unclass",
+          "label": "Revoked unclassified",
+          "endpoint": "openAI",
+          "model": "gpt-4.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        },
+        {
+          "id": "both",
+          "label": "Both",
+          "endpoint": "openAI",
+          "model": "gpt-5.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        }
+      ],
+      "policies": {
+        "unclassified": { "enabled": true, "allowedModels": { "openAI": ["gpt-5.1"] } },
+        "protected_b": {
+          "enabled": true,
+          "allowedModels": { "azureOpenAI": ["gpt-5.1"], "openAI": ["gpt-5.1", "gpt-4.1"] }
+        }
+      },
+      "expected": {
+        "unclassified": [
+          { "id": "both", "label": "Both" },
+          { "id": "revoked-pb", "label": "Revoked PB" },
+          { "id": "unclass-only", "label": "Unclassified only" }
+        ],
+        "protected_b": [
+          { "id": "both", "label": "Both" },
+          { "id": "revoked-unclass", "label": "Revoked unclassified" }
+        ]
+      }
+    },
+    {
+      "name": "a disabled Protected B policy lists no Protected B reviewer",
+      "modelPolicy": true,
+      "effectivePolicy": { "source": "deployment", "billing": [] },
+      "catalogue": [
+        {
+          "id": "zeta",
+          "label": "Zeta",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-5.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        }
+      ],
+      "policies": {
+        "unclassified": { "enabled": true, "allowedModels": {} },
+        "protected_b": { "enabled": false, "allowedModels": { "azureOpenAI": ["gpt-5.1"] } }
+      },
+      "expected": {
+        "unclassified": [{ "id": "zeta", "label": "Zeta" }],
+        "protected_b": []
+      }
+    },
+    {
+      "name": "without the deployment model policy no reviewer is eligible",
+      "modelPolicy": false,
+      "effectivePolicy": { "source": "deployment", "billing": [] },
+      "catalogue": [
+        {
+          "id": "zeta",
+          "label": "Zeta",
+          "endpoint": "azureOpenAI",
+          "model": "gpt-5.1",
+          "availability": "available",
+          "capabilities": { "classifications": ["unclassified", "protected_b"] }
+        }
+      ],
+      "policies": {
+        "unclassified": { "enabled": true, "allowedModels": {} },
+        "protected_b": { "enabled": true, "allowedModels": { "azureOpenAI": ["gpt-5.1"] } }
+      },
+      "expected": { "unclassified": [], "protected_b": [] }
+    }
+  ]
+}

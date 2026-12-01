@@ -1,0 +1,50 @@
+import { useRef, useEffect } from 'react';
+import * as Tabs from '@radix-ui/react-tabs';
+import type { editor } from 'monaco-editor';
+import type { Artifact } from '~/common';
+import { ArtifactCodeEditor } from './ArtifactCodeEditor';
+import { useCodeState } from '~/Providers/EditorContext';
+import { ArtifactPreview } from './ArtifactPreview';
+import type { ArtifactPreviewHandle } from './ArtifactPreview';
+
+export default function ArtifactTabs({
+  artifact,
+  previewRef,
+  isSharedConvo,
+}: {
+  artifact: Artifact;
+  previewRef: React.MutableRefObject<ArtifactPreviewHandle | undefined>;
+  isSharedConvo?: boolean;
+}) {
+  const { currentCode, setCurrentCode } = useCodeState();
+  const monacoRef = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const lastIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (artifact.id !== lastIdRef.current) {
+      setCurrentCode(undefined);
+    }
+    lastIdRef.current = artifact.id;
+  }, [setCurrentCode, artifact.id]);
+
+  return (
+    <div className="flex h-full w-full flex-col">
+      <Tabs.Content
+        value="code"
+        id="artifacts-code"
+        className="h-full w-full flex-grow overflow-auto"
+        tabIndex={-1}
+      >
+        <ArtifactCodeEditor artifact={artifact} monacoRef={monacoRef} readOnly={isSharedConvo} />
+      </Tabs.Content>
+
+      <Tabs.Content
+        value="preview"
+        className="h-full w-full flex-grow overflow-hidden"
+        tabIndex={-1}
+      >
+        <ArtifactPreview artifact={artifact} previewRef={previewRef} currentCode={currentCode} />
+      </Tabs.Content>
+    </div>
+  );
+}

@@ -1,0 +1,7 @@
+# Every change to the public repository needs review from the Nova team.
+*                         @tbs-imtd/nova-team
+
+# Security policy, repository settings and automation also need Nova admins.
+/SECURITY.md              @tbs-imtd/nova-admin-team
+/.github/                 @tbs-imtd/nova-admin-team
+/.gitleaks.toml           @tbs-imtd/nova-admin-team

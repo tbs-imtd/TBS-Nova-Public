@@ -1,0 +1,28 @@
+{
+  "modules": {
+    "advanced-operations": {
+      "Les prompts partagés incluent propriétaire, audience et limites.": "prompt-ownership"
+    },
+    "branch-playbooks": {
+      "Le prompt inclut contraintes et approbations de la direction.": "include-constraints-approvals"
+    },
+    "context-engineering": {
+      "Le prompt demande des clarifications si nécessaire.": "clarify-missing-data"
+    },
+    "policy-and-security": {
+      "La classification de la conversation a été confirmée avant le partage de prompts ou de fichiers.": "confirm-classification"
+    },
+    "prompt-engineering": {
+      "Le prompt inclut rôle, tâche, contexte et format.": "structured-prompt",
+      "Le contenu du prompt correspond à la classification de conversation sélectionnée.": "classification-check"
+    }
+  },
+  "labs": {
+    "prompt-lab": {
+      "Réécrivez l’instruction synthétique sans ajouter de personnage inutile.": "rewrite-request"
+    },
+    "quality-red-team-challenge": {
+      "Examinez le brouillon, l’instruction, les sources et l’action proposée.": "review-package"
+    }
+  }
+}

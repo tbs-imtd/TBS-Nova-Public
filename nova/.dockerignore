@@ -1,0 +1,55 @@
+**/.circleci
+**/.editorconfig
+**/.dockerignore
+**/.git
+**/.DS_Store
+**/.vscode
+**/node_modules
+
+# Generated outputs must come from the image's own build stages.
+client/dist
+packages/*/dist
+**/.turbo
+**/.cache
+**/.rpt2_cache
+**/*.tsbuildinfo
+
+# Specific patterns to ignore
+data-node
+meili_data*
+librechat*
+Dockerfile*
+docs
+todo
+
+# Deployment/config-only assets validated outside app image builds
+pipeline
+helm
+docker-compose.yml
+deploy-compose.yml
+rag.yml
+current.librechat.yaml
+redis-config
+
+# Development, test, and repository metadata
+.github
+.devcontainer
+.cursor
+.playwright-cli
+e2e
+src/tests
+api/test
+client/test
+**/*.spec.js
+**/*.spec.jsx
+**/*.spec.ts
+**/*.spec.tsx
+**/*.test.js
+**/*.test.jsx
+**/*.test.ts
+**/*.test.tsx
+*.md
+!skill/**/SKILL.md
+
+# Ignore all hidden files
+.*

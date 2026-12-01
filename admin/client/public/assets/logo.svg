@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50" fill="none">
+  <!-- Icon: Nova Star in FIP Red #EB2D37 -->
+  <path fill="#EB2D37" d="M25 5 L30 20 L45 25 L30 30 L25 45 L20 30 L5 25 L20 20 Z" />
+  
+  <!-- Text: TBS Nova -->
+  <!-- Using currentColor allows the text color to be controlled by CSS (e.g. black in light mode, white in dark mode) -->
+  <text x="55" y="35" font-family="Arial, sans-serif" font-weight="bold" font-size="24" fill="currentColor">TBS Nova</text>
+</svg>

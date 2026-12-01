@@ -1,0 +1,17 @@
+.git
+.idea
+.vscode/
+.venv
+.env
+__pycache__
+uploads/
+myenv/
+venv/
+*.pyc
+dev.yml
+SHOPIFY.md
+cd rag
+/.vs/slnx.sqlite
+**/.DS_Store
+data/
+data-kb/

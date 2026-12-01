@@ -1,0 +1,73 @@
+const express = require('express');
+const { forceRefreshCloudFrontAuthCookies } = require('@librechat/api');
+const {
+  resetPasswordRequestController,
+  resetPasswordController,
+  graphTokenController,
+  refreshController,
+} = require('~/server/controllers/AuthController');
+const {
+  regenerateBackupCodes,
+  disable2FA,
+  confirm2FA,
+  enable2FA,
+  verify2FA,
+} = require('~/server/controllers/TwoFactorController');
+const { verify2FAWithTempToken } = require('~/server/controllers/auth/TwoFactorAuthController');
+const {
+  logoutController,
+  completeLogoutRedirectController,
+} = require('~/server/controllers/auth/LogoutController');
+const middleware = require('~/server/middleware');
+
+const router = express.Router();
+
+const getCloudFrontAuthCookieRefreshResult = (req, res) => {
+  const warmedResult = req.cloudFrontAuthCookieRefreshResult;
+  if (warmedResult && (warmedResult.attempted || !warmedResult.enabled)) {
+    return warmedResult;
+  }
+
+  return forceRefreshCloudFrontAuthCookies(req, res, req.user);
+};
+
+router.post('/logout', middleware.requireJwtAuth, logoutController);
+router.get('/logout/redirect/:logoutId', completeLogoutRedirectController);
+router.post('/refresh', refreshController);
+router.post('/cloudfront/refresh', middleware.requireJwtAuth, (req, res) => {
+  const result = getCloudFrontAuthCookieRefreshResult(req, res);
+  if (!result.enabled) {
+    return res.sendStatus(404);
+  }
+
+  const status = result.refreshed ? 200 : 500;
+  return res.status(status).json({
+    ok: result.refreshed,
+    expiresInSec: result.expiresInSec,
+    refreshAfterSec: result.refreshAfterSec,
+  });
+});
+router.post(
+  '/requestPasswordReset',
+  middleware.resetPasswordLimiter,
+  middleware.checkBan,
+  middleware.validatePasswordReset,
+  resetPasswordRequestController,
+);
+router.post(
+  '/resetPassword',
+  middleware.checkBan,
+  middleware.validatePasswordReset,
+  resetPasswordController,
+);
+
+router.post('/2fa/enable', middleware.requireJwtAuth, enable2FA);
+router.post('/2fa/verify', middleware.requireJwtAuth, verify2FA);
+router.post('/2fa/verify-temp', middleware.checkBan, verify2FAWithTempToken);
+router.post('/2fa/confirm', middleware.requireJwtAuth, confirm2FA);
+router.post('/2fa/disable', middleware.requireJwtAuth, disable2FA);
+router.post('/2fa/backup/regenerate', middleware.requireJwtAuth, regenerateBackupCodes);
+
+router.get('/graph-token', middleware.requireJwtAuth, graphTokenController);
+
+module.exports = router;

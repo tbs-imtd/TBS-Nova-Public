@@ -1,0 +1,17 @@
+# Cargo configuration used only inside the launcher build stages.
+#
+# The TBS build agents terminate TLS with an inspection proxy whose root CA is
+# not in the Fedora container trust store, so `cargo` cannot fetch the
+# crates-io index. Fedora packages the launcher's only dependency (libc) into
+# /usr/share/cargo/registry via rust-libc-devel, which dnf can install, so the
+# build resolves dependencies from disk and never touches the network.
+#
+# This file is intentionally not placed at launcher/.cargo/config.toml: the
+# directory below does not exist on developer machines and would break local
+# `cargo build`.
+
+[source.crates-io]
+replace-with = "fedora-packaged-crates"
+
+[source.fedora-packaged-crates]
+directory = "/usr/share/cargo/registry"

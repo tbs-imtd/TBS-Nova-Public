@@ -1,0 +1,53 @@
+# Possible User Queries for the Canada Collective Agreements RAG Pipeline
+
+This list is based on Canada public service collective agreements: groups PA, IT, etc.; rates of pay; leave; hours of work; overtime; telework).
+Queries are sorted into simple (single-topic, direct lookup) and complex (multi-step, comparative, conditional, or interpretive).
+
+---
+## SIMPLE QUESTIONS
+
+(Single-concept lookups; answer typically in one article or passage.)
+
+- How many vacation days does an IT-02 have after 10 years of service?
+- What is the annual pay for an IT-03 step 3?
+- What is the vacation leave for PA group employees with 10 years of service?
+- What are the overtime rates?
+- What is the bereavement leave entitlement?
+- What is the standard work week in hours?
+- Who is the union for the PA group?
+- What is the expiry date of the PA collective agreement?
+- What is the signing date of the IT collective agreement?
+- How many sick leave days per year do PA employees get?
+- What is the family-related leave entitlement?
+- What is acting pay and when does it apply?
+- How are pay increments granted?
+- Does the agreement allow telework?
+- What is the hourly overtime rate after the first two hours?
+- What are the PM-03 rates of pay?
+- What are the IT-04 Step 1 and Step 5 salaries?
+- What sub-groups are in the PA group?
+- How many vacation days per year for someone with 28+ years of service?
+- Is there professional development leave in the IT agreement?
+- Can overtime be taken as time off in lieu?
+- What is the compressed work week option for IT?
+
+---
+## COMPLEX QUESTIONS
+
+(Multi-step, comparative across groups, conditional, or require combining/synthesizing several passages.)
+
+- Compare vacation leave accrual between PA and IT groups for employees with 16 years of service.
+- What are the differences in leave provisions between the PA and IT collective agreements?
+- If I am PA and work 3 hours overtime in one day, how is each hour compensated?
+- Summarize all leave types (vacation, sick, family-related, bereavement) for the PA group.
+- Which group has higher entry-level pay, PA (PM-01) or IT (IT-01), and by how much?
+- What conditions must be met for an employee to receive acting pay?
+- Compare the standard hours and flexible work options (flexible hours, compressed week, telework) across PA and IT.
+- How does vacation leave scale with years of service in both PA and IT agreements?
+- What are the full salary ranges (min to max) for PM-05 and IT-05?
+- Does the IT agreement mention sick leave or bereavement leave, and how do they compare to PA?
+- When does the PA agreement expire versus the IT agreement?
+- List all unions and their corresponding bargaining groups in the agreements.
+- What is the total annual leave (vacation + sick + family-related) a PA employee with 8 years could use in a year?
+- Are there any differences in how overtime is calculated or compensated between groups?
+- What eligibility or approval conditions apply to telework and compressed work week?

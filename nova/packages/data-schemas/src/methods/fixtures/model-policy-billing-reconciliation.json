@@ -1,0 +1,18 @@
+{
+  "modelId": "azureOpenAI:gpt-5.6-sol",
+  "pricing": {
+    "inputCadPerMillion": 2.25,
+    "outputCadPerMillion": 18,
+    "cachedInputCadPerMillion": 0.225
+  },
+  "usage": {
+    "inputTokens": 1000,
+    "cacheWriteTokens": 200,
+    "cacheReadTokens": 500,
+    "outputTokens": 100
+  },
+  "expected": {
+    "userCredits": 4612.5,
+    "estimatedCadCost": 0.0046125
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "catalogue": {
+    "schemaVersion": 1,
+    "catalogueVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "generatedAt": "2026-08-07T12:00:00.000Z",
+    "models": [
+      {
+        "id": "azureOpenAI:gpt-5.1",
+        "label": "GPT-5.1",
+        "provider": "azure",
+        "endpoint": "azureOpenAI",
+        "model": "gpt-5.1",
+        "availability": "available",
+        "capabilities": {
+          "classifications": ["unclassified", "protected_b"],
+          "reasoningEfforts": ["low", "medium", "high"],
+          "verbosityLevels": ["low", "medium", "high"],
+          "supportsTools": true,
+          "supportsVision": false,
+          "supportsCodeInterpreter": false,
+          "supportsWebSearch": false,
+          "supportsDeepResearch": false
+        }
+      }
+    ],
+    "fallbackAssignments": {
+      "chat_default": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "work_default": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "title_generation": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "memory_agent": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "protected_b_default_agent": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "protected_b_source_analysis": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "protected_b_knowledge_base": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "deep_research": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "agent_translation": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "agent_builder_describe": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      },
+      "agent_builder_runtime": {
+        "modelId": "azureOpenAI:gpt-5.1",
+        "preset": {
+          "reasoningEffort": "low",
+          "verbosity": "low",
+          "allowUserReasoningOverride": false,
+          "onUnavailable": "fail_closed"
+        }
+      }
+    }
+  },
+  "deploymentStatus": {
+    "state": "ready",
+    "availableModels": 1,
+    "unavailableModels": 0,
+    "misconfiguredModels": 0
+  }
+}

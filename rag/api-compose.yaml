@@ -1,0 +1,16 @@
+services:
+  rag_api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+    env_file:
+      - .env
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+
+volumes:
+  pgdata2:

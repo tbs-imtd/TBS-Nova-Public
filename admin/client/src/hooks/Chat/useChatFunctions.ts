@@ -1,0 +1,578 @@
+import { v4 } from 'uuid';
+import { cloneDeep } from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useSetRecoilState, useRecoilValue, useRecoilCallback } from 'recoil';
+import {
+  Constants,
+  QueryKeys,
+  ContentTypes,
+  EModelEndpoint,
+  getEndpointField,
+  isAgentsEndpoint,
+  parseCompactConvo,
+  replaceSpecialVars,
+  isAssistantsEndpoint,
+  getDefaultParamsEndpoint,
+} from 'librechat-data-provider';
+import type {
+  TMessage,
+  TSubmission,
+  TConversation,
+  TStartupConfig,
+  TEndpointOption,
+  TEndpointsConfig,
+  EndpointSchemaKey,
+} from 'librechat-data-provider';
+import type { SetterOrUpdater } from 'recoil';
+import type { TAskFunction, ExtendedFile } from '~/common';
+import { useTrackAgentUsageMutation } from '~/data-provider';
+import useSetFilesToDelete from '~/hooks/Files/useSetFilesToDelete';
+import useGetSender from '~/hooks/Conversations/useGetSender';
+import {
+  logger,
+  createDualMessageContent,
+  synchronizeConversationClassification,
+  getNormalizedConversationClassification,
+} from '~/utils';
+import store, { useGetEphemeralAgent } from '~/store';
+import { startupConfigKey } from '~/data-provider';
+import useUserKey from '~/hooks/Input/useUserKey';
+import { useAuthContext } from '~/hooks';
+
+const logChatRequest = (request: Record<string, unknown>) => {
+  logger.log('=====================================\nAsk function called with:');
+  logger.dir(request);
+  logger.log('=====================================');
+};
+
+type SourceAnalysisConversationParams = {
+  conversation: TConversation | null;
+  startupConfig?: TStartupConfig;
+  sourceAnalysisEnabled: boolean;
+};
+
+type KnowledgeBaseSelection = {
+  id?: string;
+  checked?: boolean;
+  filters?: KnowledgeBaseSelection[];
+};
+
+type SourceFileSelection = {
+  file_id?: string;
+};
+
+const collectSelectedKBIds = (items: KnowledgeBaseSelection[] = []): string[] =>
+  items.reduce<string[]>((ids, item) => {
+    const nestedIds =
+      Array.isArray(item.filters) && item.filters.length > 0
+        ? collectSelectedKBIds(item.filters)
+        : [];
+    const itemIds = item.checked && item.id ? [item.id] : [];
+    return [...ids, ...nestedIds, ...itemIds];
+  }, []);
+
+const countSelectedFiles = (items: Iterable<SourceFileSelection> = []): number =>
+  new Set(
+    Array.from(items)
+      .map((file) => file.file_id)
+      .filter(Boolean),
+  ).size;
+
+export const getSourceAnalysisConversation = ({
+  conversation,
+  startupConfig,
+  sourceAnalysisEnabled,
+}: SourceAnalysisConversationParams): TConversation | null => {
+  if (!conversation || !sourceAnalysisEnabled) {
+    return conversation;
+  }
+
+  return {
+    ...conversation,
+    ...synchronizeConversationClassification({
+      startupConfig,
+      conversation,
+      classification: 'protected_b',
+      commitProtectedB: true,
+    }),
+  };
+};
+
+export const getNewConversationSubmissionPath = (conversation: TConversation | null): string => {
+  const agentId = conversation?.agent_id;
+  return typeof agentId === 'string' && agentId.trim()
+    ? `/c/new?agent_id=${encodeURIComponent(agentId)}`
+    : '/c/new';
+};
+
+export const isCurrentNewConversationPath = (targetPath: string): boolean =>
+  `${window.location.pathname}${window.location.search}` === targetPath;
+
+export default function useChatFunctions({
+  index = 0,
+  files,
+  setFiles,
+  getMessages,
+  setMessages,
+  isSubmitting,
+  latestMessage,
+  setSubmission,
+  conversation: immutableConversation,
+}: {
+  index?: number;
+  isSubmitting: boolean;
+  paramId?: string | undefined;
+  conversation: TConversation | null;
+  latestMessage: TMessage | null;
+  getMessages: () => TMessage[] | undefined;
+  setMessages: (messages: TMessage[]) => void;
+  files?: Map<string, ExtendedFile>;
+  setFiles?: SetterOrUpdater<Map<string, ExtendedFile>>;
+  setSubmission: SetterOrUpdater<TSubmission | null>;
+}) {
+  const navigate = useNavigate();
+  const getSender = useGetSender();
+  const { user } = useAuthContext();
+  const queryClient = useQueryClient();
+  const setFilesToDelete = useSetFilesToDelete();
+  const getEphemeralAgent = useGetEphemeralAgent();
+  const trackAgentUsageMutation = useTrackAgentUsageMutation();
+  const isTemporary = useRecoilValue(store.isTemporary);
+  const deepResearch = useRecoilValue(store.deepResearch);
+  const deepResearchIncludeWeb = useRecoilValue(store.deepResearchIncludeWeb);
+  const sourceAnalysis = useRecoilValue(store.sourceAnalysis);
+  const knowledgeBases = useRecoilValue(store.knowledgeBasesState);
+  const { getExpiry } = useUserKey(immutableConversation?.endpoint ?? '');
+  const setIsSubmitting = useSetRecoilState(store.isSubmittingFamily(index));
+  const setShowStopButton = useSetRecoilState(store.showStopButtonByIndex(index));
+
+  /**
+   * Atomically read + reset the per-conversation queue of manually-invoked
+   * skills from the `$` popover. Reading and resetting in a single Recoil
+   * snapshot guarantees that if the user selects more skills between here and
+   * the next submission, their picks are never silently lost into a reset atom.
+   *
+   * The `hasValue` guard is defensive: this atom has a synchronous default of
+   * `[]` so `.contents` is always the resolved value in practice, but reading
+   * `.contents` on a loading/errored loadable yields a Promise/Error, which
+   * would make the `string[]` cast unsound.
+   */
+  const drainPendingManualSkills = useRecoilCallback(
+    ({ snapshot, reset }) =>
+      (convoId: string): string[] => {
+        const loadable = snapshot.getLoadable(store.pendingManualSkillsByConvoId(convoId));
+        const skills = loadable.state === 'hasValue' ? (loadable.contents as string[]) : [];
+        if (skills.length > 0) {
+          reset(store.pendingManualSkillsByConvoId(convoId));
+        }
+        return skills;
+      },
+    [],
+  );
+
+  const ask: TAskFunction = (
+    {
+      text,
+      overrideConvoId,
+      overrideUserMessageId,
+      parentMessageId = null,
+      conversationId = null,
+      messageId = null,
+    },
+    {
+      editedContent = null,
+      editedMessageId = null,
+      isRegenerate = false,
+      isContinued = false,
+      isEdited = false,
+      overrideMessages,
+      overrideFiles,
+      overrideManualSkills,
+      addedConvo,
+      conversationOverride,
+      deepResearchClarification,
+    } = {},
+  ) => {
+    setShowStopButton(false);
+
+    text = text.trim();
+    if (!!isSubmitting || text === '') {
+      return;
+    }
+
+    let conversation = cloneDeep(immutableConversation);
+    const endpointsConfig = queryClient.getQueryData<TEndpointsConfig>([QueryKeys.endpoints]);
+    const startupConfig = queryClient.getQueryData<TStartupConfig>(startupConfigKey(true));
+    if (conversationOverride && conversation) {
+      Object.assign(conversation, conversationOverride);
+    }
+    const normalizedClassification = getNormalizedConversationClassification({
+      startupConfig,
+      conversation,
+    });
+    const selectedKnowledgeBases = [
+      ...new Set(collectSelectedKBIds(knowledgeBases as KnowledgeBaseSelection[]).filter(Boolean)),
+    ];
+    const sourceAnalysisFileCount = countSelectedFiles(
+      overrideFiles ?? (files ? Array.from(files.values()) : []),
+    );
+    const sourceAnalysisEnabled =
+      sourceAnalysis &&
+      startupConfig?.protectedBResearch?.enabled === true &&
+      (normalizedClassification.classificationMode === 'protected_b' ||
+        normalizedClassification.dataClassification === 'protected_b') &&
+      sourceAnalysisFileCount + selectedKnowledgeBases.length > 0;
+    conversation = getSourceAnalysisConversation({
+      conversation,
+      startupConfig,
+      sourceAnalysisEnabled,
+    });
+
+    const endpoint = conversation?.endpoint;
+    if (endpoint === null) {
+      console.error('No endpoint available');
+      return;
+    }
+
+    conversationId = conversationId ?? conversation?.conversationId ?? null;
+    if (conversationId == 'search') {
+      console.error('cannot send any message under search view!');
+      return;
+    }
+
+    if (isContinued && !latestMessage) {
+      console.error('cannot continue AI message without latestMessage!');
+      return;
+    }
+
+    const ephemeralAgent = getEphemeralAgent(conversationId ?? Constants.NEW_CONVO);
+    /**
+     * Manual skill selection resolution:
+     *  - Explicit `overrideManualSkills` wins (regenerate / save-and-submit
+     *    pass the original user message's persisted `manualSkills` so the
+     *    resubmitted turn primes the same skills — the pills are still
+     *    visible to the user, it would be strange to quietly drop them).
+     *  - Regenerate / continue / edit without an override → empty, and the
+     *    compose-time atom is deliberately NOT drained (those flows replay
+     *    a prior turn, not compose a new one).
+     *  - Fresh submit → drain the per-convo atom into the message.
+     */
+    let manualSkills = overrideManualSkills;
+    if (manualSkills == null) {
+      manualSkills =
+        isRegenerate || isContinued || isEdited
+          ? []
+          : drainPendingManualSkills(conversationId ?? Constants.NEW_CONVO);
+    }
+    const isEditOrContinue = isEdited || isContinued;
+
+    let currentMessages: TMessage[] | null = overrideMessages ?? getMessages() ?? [];
+
+    if (conversation?.promptPrefix) {
+      conversation.promptPrefix = replaceSpecialVars({
+        text: conversation.promptPrefix,
+        user,
+      });
+    }
+
+    // construct the query message
+    // this is not a real messageId, it is used as placeholder before real messageId returned
+    const intermediateId = overrideUserMessageId ?? v4();
+    parentMessageId = parentMessageId ?? latestMessage?.messageId ?? Constants.NO_PARENT;
+
+    logChatRequest({
+      index,
+      conversation,
+      latestMessage,
+      conversationId,
+      intermediateId,
+      parentMessageId,
+      currentMessages,
+    });
+
+    if (conversationId == Constants.NEW_CONVO) {
+      parentMessageId = Constants.NO_PARENT;
+      currentMessages = [];
+      conversationId = null;
+      const newConversationPath = getNewConversationSubmissionPath(conversation);
+      if (!isCurrentNewConversationPath(newConversationPath)) {
+        navigate(newConversationPath, { state: { focusChat: true } });
+      }
+    }
+
+    const targetParentMessageId = isRegenerate ? messageId : latestMessage?.parentMessageId;
+    /**
+     * If the user regenerated or resubmitted the message, the current parent is technically
+     * the latest user message, which is passed into `ask`; otherwise, we can rely on the
+     * latestMessage to find the parent.
+     */
+    const targetParentMessage = currentMessages.find(
+      (msg) => msg.messageId === targetParentMessageId,
+    );
+
+    let thread_id = targetParentMessage?.thread_id ?? latestMessage?.thread_id;
+    if (thread_id == null) {
+      thread_id = currentMessages.find((message) => message.thread_id)?.thread_id;
+    }
+
+    const endpointType = getEndpointField(endpointsConfig, endpoint, 'type');
+    const iconURL = conversation?.iconURL;
+    const defaultParamsEndpoint = getDefaultParamsEndpoint(endpointsConfig, endpoint);
+
+    /** This becomes part of the `endpointOption` */
+    const convo = parseCompactConvo({
+      endpoint: endpoint as EndpointSchemaKey,
+      endpointType: endpointType as EndpointSchemaKey,
+      conversation: conversation ?? {},
+      defaultParamsEndpoint,
+    });
+
+    const { modelDisplayLabel } = endpointsConfig?.[endpoint ?? ''] ?? {};
+    const endpointOption = Object.assign(
+      {
+        endpoint,
+        endpointType,
+        overrideConvoId,
+        overrideUserMessageId,
+      },
+      convo,
+    ) as TEndpointOption;
+    if (endpoint !== EModelEndpoint.agents) {
+      endpointOption.key = getExpiry();
+      endpointOption.thread_id = thread_id;
+      endpointOption.modelDisplayLabel = modelDisplayLabel;
+    } else {
+      endpointOption.key = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    }
+    if (sourceAnalysisEnabled) {
+      endpointOption.deepResearch = {
+        enabled: true,
+        researchKind: 'protected_b_sources',
+        searchProvider: 'azure_deep_research',
+        mode: startupConfig.deepResearch?.defaultMode ?? 'full',
+        reportDepth: startupConfig.deepResearch?.defaultReportDepth ?? 'deep',
+        sourceProfile: startupConfig.deepResearch?.sourceProfile ?? 'canada_first',
+        includeWeb: false,
+      };
+    } else if (deepResearch && startupConfig?.deepResearch?.enabled === true) {
+      endpointOption.deepResearch = {
+        enabled: true,
+        researchKind: 'unclassified_web',
+        searchProvider: startupConfig.deepResearch.defaultSearchProvider,
+        mode: startupConfig.deepResearch.defaultMode ?? 'full',
+        reportDepth: startupConfig.deepResearch.defaultReportDepth ?? 'deep',
+        sourceProfile: startupConfig.deepResearch.sourceProfile ?? 'canada_first',
+        allowedDomains: startupConfig.deepResearch.allowedDomains ?? [],
+        blockedDomains: startupConfig.deepResearch.blockedDomains ?? [],
+        includeWeb: deepResearchIncludeWeb,
+        ...(deepResearchClarification ? { clarification: deepResearchClarification } : {}),
+      };
+    }
+    const responseSender = getSender({ model: conversation?.model, ...endpointOption });
+
+    const currentMsg: TMessage = {
+      text,
+      sender: 'User',
+      clientTimestamp: new Date().toLocaleString('sv').replace(' ', 'T'),
+      isCreatedByUser: true,
+      parentMessageId,
+      conversationId,
+      messageId: isContinued && messageId != null && messageId ? messageId : intermediateId,
+      thread_id,
+      error: false,
+      ...(deepResearchClarification
+        ? {
+            metadata: {
+              deepResearch: {
+                clarification: deepResearchClarification,
+              },
+            },
+          }
+        : {}),
+      /**
+       * UI-only metadata. Survives reload because the backend persists the
+       * field on the message schema, and `SkillPills` reads straight
+       * off the message so there's no Recoil state to clean up. Runtime
+       * skill resolution reads the top-level `manualSkills` payload field.
+       */
+      manualSkills: manualSkills.length > 0 ? manualSkills : undefined,
+    };
+
+    const submissionFiles = overrideFiles ?? targetParentMessage?.files;
+    const reuseFiles =
+      (isRegenerate || (overrideFiles != null && overrideFiles.length)) &&
+      submissionFiles &&
+      submissionFiles.length > 0;
+
+    if (setFiles && reuseFiles === true) {
+      currentMsg.files = [...submissionFiles];
+      setFiles(new Map());
+      setFilesToDelete({});
+    } else if (setFiles && files && files.size > 0) {
+      currentMsg.files = Array.from(files.values()).map((file) => ({
+        file_id: file.file_id,
+        filepath: file.filepath,
+        type: file.type ?? '', // Ensure type is not undefined
+        height: file.height,
+        width: file.width,
+      }));
+      setFiles(new Map());
+      setFilesToDelete({});
+    }
+
+    if (selectedKnowledgeBases.length > 0) {
+      currentMsg.knowledgeBases = selectedKnowledgeBases;
+      endpointOption.kbAttachments = selectedKnowledgeBases;
+    }
+
+    const responseMessageId =
+      editedMessageId ??
+      (latestMessage?.messageId && isRegenerate
+        ? latestMessage.messageId.replace(/_+$/, '') + '_'
+        : null) ??
+      null;
+    const initialResponseId =
+      responseMessageId ?? `${isRegenerate ? messageId : intermediateId}`.replace(/_+$/, '') + '_';
+
+    const initialResponse: TMessage = {
+      sender: responseSender,
+      text: '',
+      endpoint: endpoint ?? '',
+      parentMessageId: isRegenerate ? messageId : intermediateId,
+      messageId: initialResponseId,
+      thread_id,
+      conversationId,
+      unfinished: false,
+      isCreatedByUser: false,
+      model: convo?.model,
+      error: false,
+      iconURL,
+      /**
+       * Seed the assistant placeholder with the turn's manually-invoked
+       * skill names so `ContentParts` can render interim `SkillCall` cards
+       * from the very first render — no round-trip through the `created`
+       * SSE event required. Rides along with every subsequent spread
+       * (`useStepHandler` response construction, `updateContent` result
+       * spreads) and drops out naturally at `finalHandler` when the
+       * server-backed `responseMessage` replacement takes over.
+       */
+      manualSkills: manualSkills.length > 0 ? manualSkills : undefined,
+    };
+
+    if (isAssistantsEndpoint(endpoint)) {
+      initialResponse.model = conversation?.assistant_id ?? '';
+      initialResponse.text = '';
+      initialResponse.content = [
+        {
+          type: ContentTypes.TEXT,
+          [ContentTypes.TEXT]: {
+            value: '',
+          },
+        },
+      ];
+    } else if (endpoint != null) {
+      initialResponse.model = isAgentsEndpoint(endpoint)
+        ? (conversation?.agent_id ?? '')
+        : (conversation?.model ?? '');
+      initialResponse.text = '';
+
+      if (editedContent && latestMessage?.content) {
+        initialResponse.content = cloneDeep(latestMessage.content);
+        const { index, type, ...part } = editedContent;
+        if (initialResponse.content && index >= 0 && index < initialResponse.content.length) {
+          const contentPart = initialResponse.content[index];
+          if (type === ContentTypes.THINK && contentPart.type === ContentTypes.THINK) {
+            contentPart[ContentTypes.THINK] = part[ContentTypes.THINK];
+          } else if (type === ContentTypes.TEXT && contentPart.type === ContentTypes.TEXT) {
+            contentPart[ContentTypes.TEXT] = part[ContentTypes.TEXT];
+          }
+        }
+      } else if (addedConvo && conversation) {
+        // Pre-populate placeholders for smooth UI - these will be overridden/extended
+        // as SSE events arrive with actual content, preserving the agent-based agentId
+        initialResponse.content = createDualMessageContent(
+          conversation,
+          addedConvo,
+          endpointsConfig,
+          startupConfig?.modelSpecs?.list,
+        );
+      } else {
+        initialResponse.content = [];
+      }
+      setIsSubmitting(true);
+      setShowStopButton(true);
+    }
+
+    if (isContinued) {
+      currentMessages = currentMessages.filter((msg) => msg.messageId !== responseMessageId);
+    }
+
+    logger.log('message_state', initialResponse);
+    const submission: TSubmission = {
+      conversation: {
+        ...conversation,
+        conversationId,
+      },
+      endpointOption,
+      userMessage: {
+        ...currentMsg,
+        responseMessageId,
+        overrideParentMessageId: isRegenerate ? messageId : null,
+      },
+      messages: currentMessages,
+      isEdited: isEditOrContinue,
+      isContinued,
+      isRegenerate,
+      initialResponse,
+      isTemporary,
+      ephemeralAgent,
+      editedContent,
+      addedConvo,
+      manualSkills: manualSkills.length > 0 ? manualSkills : undefined,
+    };
+
+    if (isRegenerate) {
+      setMessages([...submission.messages, initialResponse]);
+    } else {
+      setMessages([...submission.messages, currentMsg, initialResponse]);
+    }
+
+    if (isAgentsEndpoint(endpoint) && conversation?.agent_id) {
+      trackAgentUsageMutation.mutate({ agent_id: conversation.agent_id });
+    }
+
+    setSubmission(submission);
+    logger.dir('message_stream', submission, { depth: null });
+  };
+
+  const regenerate = ({ parentMessageId }, options?: { addedConvo?: TConversation | null }) => {
+    const messages = getMessages();
+    const parentMessage = messages?.find((element) => element.messageId == parentMessageId);
+
+    if (parentMessage && parentMessage.isCreatedByUser) {
+      ask(
+        { ...parentMessage },
+        {
+          isRegenerate: true,
+          addedConvo: options?.addedConvo ?? undefined,
+          /** Carry the original user message's manual skill picks forward
+           *  so the regenerated response is primed with the same skills.
+           *  The compose-time atom was drained on the first submit; without
+           *  this the model sees an unprimed turn even though the pills
+           *  still show on the user bubble. */
+          overrideManualSkills: parentMessage.manualSkills,
+        },
+      );
+    } else {
+      console.error(
+        'Failed to regenerate the message: parentMessage not found or not created by user.',
+      );
+    }
+  };
+
+  return {
+    ask,
+    regenerate,
+  };
+}

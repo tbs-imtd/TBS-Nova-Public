@@ -1,0 +1,270 @@
+import { useState } from 'react';
+import { BarChart4Icon, Clock3, FileClock, FileIcon, InfoIcon, PlusIcon } from 'lucide-react';
+import { Button, TrashIcon } from '@librechat/client';
+
+import type { TFile } from 'librechat-data-provider';
+
+import UploadFileButton from '../FileList/UploadFileButton';
+import UploadFileModal from '../FileList/UploadFileModal';
+import DeleteIconButton from '../DeleteIconButton';
+import { useLocalize } from '~/hooks';
+
+const tempVectorStore = {
+  _id: 'vs_NeHK4JidLKJ2qo23dKLLK',
+  name: 'Vector Store 1',
+  usageThisMonth: '1,000,000',
+  bytes: 1000000,
+  lastActive: '2022-01-01T10:00:00',
+  expirationPolicy: 'Never',
+  expires: 'Never',
+  createdAt: '2022-01-01T10:00:00',
+};
+const tempFilesAttached: TFile[] = [
+  {
+    filename: 'File1.jpg',
+    object: 'file',
+    bytes: 10000,
+    createdAt: '2022-01-01T10:00:00',
+    _id: '1',
+    type: 'image',
+    usage: 12,
+    user: 'abc',
+    file_id: 'file_id',
+    embedded: true,
+    filepath: 'filepath',
+  },
+  {
+    filename: 'File1.jpg',
+    object: 'file',
+    bytes: 10000,
+    createdAt: '2022-01-01T10:00:00',
+    _id: '1',
+    type: 'image',
+    usage: 12,
+    user: 'abc',
+    file_id: 'file_id',
+    embedded: true,
+    filepath: 'filepath',
+  },
+  {
+    filename: 'File1.jpg',
+    object: 'file',
+    bytes: 10000,
+    createdAt: '2022-01-01T10:00:00',
+    _id: '1',
+    type: 'image',
+    usage: 12,
+    user: 'abc',
+    file_id: 'file_id',
+    embedded: true,
+    filepath: 'filepath',
+  },
+  {
+    filename: 'File1.jpg',
+    object: 'file',
+    bytes: 10000,
+    createdAt: '2022-01-01T10:00:00',
+    _id: '1',
+    type: 'image',
+    usage: 12,
+    user: 'abc',
+    file_id: 'file_id',
+    embedded: true,
+    filepath: 'filepath',
+  },
+];
+const tempAssistants = [
+  {
+    id: 'Lorum Ipsum',
+    resource: 'Lorum Ipsum',
+  },
+  {
+    id: 'Lorum Ipsum',
+    resource: 'Lorum Ipsum',
+  },
+  {
+    id: 'Lorum Ipsum',
+    resource: 'Lorum Ipsum',
+  },
+  {
+    id: 'Lorum Ipsum',
+    resource: 'Lorum Ipsum',
+  },
+];
+
+export default function VectorStorePreview() {
+  const localize = useLocalize();
+  const [open, setOpen] = useState(false);
+  const vectorStore = tempVectorStore;
+  const expirationPolicy =
+    vectorStore.expirationPolicy === 'Never'
+      ? localize('com_ui_never')
+      : vectorStore.expirationPolicy;
+  const expires = vectorStore.expires === 'Never' ? localize('com_ui_never') : vectorStore.expires;
+
+  return (
+    <div className="m-3 ml-1 mr-7 bg-surface-primary p-2 sm:p-4 md:p-6 lg:p-10">
+      <div className="flex flex-col justify-between md:flex-row">
+        <div className="flex flex-col">
+          <b className="hidden text-base uppercase md:text-lg lg:block lg:text-xl">
+            {localize('com_ui_vector_store')}
+          </b>
+          <b className="text-center text-xl md:text-2xl lg:text-left lg:text-3xl">
+            {vectorStore.name}
+          </b>
+        </div>
+        <div className="mt-3 flex flex-row gap-x-3 md:mt-0">
+          <div>
+            <DeleteIconButton
+              onClick={() => {
+                return undefined;
+              }}
+            />
+          </div>
+          <div>
+            <UploadFileButton
+              onClick={() => {
+                setOpen(true);
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-col">
+        <div className="flex flex-row">
+          <span className="flex w-1/2 flex-row items-center gap-2 md:w-2/5">
+            <InfoIcon className="text-base text-text-secondary md:text-lg lg:text-xl" />
+            {localize('com_ui_id')}
+          </span>
+          <span className="w-1/2 break-words text-text-secondary md:w-3/5">{vectorStore._id}</span>
+        </div>
+        <div className="mt-3 flex flex-row">
+          <span className="flex w-1/2 flex-row items-center gap-2 md:w-2/5">
+            <BarChart4Icon className="text-base text-text-secondary md:text-lg lg:text-xl" />
+            {localize('com_ui_vector_store_usage_this_month')}
+          </span>
+          <div className="w-1/2 md:w-3/5">
+            <p className="text-text-secondary">
+              <span className="text-[#91c561]">
+                {localize('com_ui_vector_store_kb_hours', { 0: '0' })}
+              </span>
+              &nbsp; {localize('com_ui_vector_store_free_until_end_2024')}
+            </p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-row">
+          <span className="flex w-1/2 flex-row items-center gap-2 md:w-2/5">
+            <InfoIcon className="text-base text-text-secondary md:text-lg lg:text-xl" />
+            {localize('com_ui_size')}
+          </span>
+          <span className="w-1/2 text-text-secondary md:w-3/5">
+            {localize('com_ui_size_bytes', { 0: String(vectorStore.bytes) })}
+          </span>
+        </div>
+        <div className="mt-3 flex flex-row">
+          <span className="flex w-1/2 flex-row items-center gap-2 md:w-2/5">
+            <Clock3 className="text-base text-text-secondary md:text-lg lg:text-xl" />
+            {localize('com_ui_vector_store_last_active')}
+          </span>
+          <span className="w-1/2 text-text-secondary md:w-3/5">{vectorStore.lastActive}</span>
+        </div>
+        <div className="mt-3 flex flex-row">
+          <span className="flex w-1/2 flex-row items-center gap-2 md:w-2/5">
+            <InfoIcon className="text-base text-text-secondary md:text-lg lg:text-xl" />
+            {localize('com_ui_vector_store_expiration_policy')}
+          </span>
+          <span className="w-1/2 text-text-secondary md:w-3/5">{expirationPolicy}</span>
+        </div>
+        <div className="mt-3 flex flex-row">
+          <span className="flex w-1/2 flex-row items-center gap-2 md:w-2/5">
+            <FileClock className="text-base text-text-secondary md:text-lg lg:text-xl" />
+            {localize('com_ui_vector_store_expires')}
+          </span>
+          <span className="w-1/2 text-text-secondary md:w-3/5">{expires}</span>
+        </div>
+        <div className="mt-3 flex flex-row">
+          <span className="flex w-1/2 flex-row items-center gap-2 md:w-2/5">
+            <Clock3 className="text-base text-text-secondary md:text-lg lg:text-xl" />
+            {localize('com_ui_vector_store_created_at')}
+          </span>
+          <span className="w-1/2 text-text-secondary md:w-3/5">
+            {vectorStore.createdAt.toString()}
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-10 flex flex-col">
+        <div>
+          <b className="text-base md:text-lg lg:text-xl">
+            {localize('com_ui_vector_store_files_attached')}
+          </b>
+        </div>
+        <div className="flex flex-col divide-y">
+          <div className="mt-2 flex flex-row">
+            <div className="w-1/2 text-base md:text-lg lg:w-2/3 lg:text-xl">
+              {localize('com_ui_file')}
+            </div>
+            <div className="w-1/2 text-base md:text-lg lg:w-1/3 lg:text-xl">
+              {localize('com_ui_uploaded')}
+            </div>
+          </div>
+          <div>
+            {tempFilesAttached.map((file, index) => (
+              <div key={index} className="my-2 flex h-5 flex-row">
+                <div className="lg:w flex w-1/2 flex-row content-center lg:w-2/3">
+                  <FileIcon className="m-0 size-5 p-0" />
+                  <div className="ml-2 content-center">{file.filename}</div>
+                </div>
+                <div className="flex w-1/2 flex-row lg:w-1/3">
+                  <div className="content-center text-nowrap">{file.createdAt?.toString()}</div>
+                  <Button
+                    className="my-0 ml-3 h-min bg-transparent p-0 text-text-secondary hover:bg-surface-hover"
+                    onClick={() => {
+                      return undefined;
+                    }}
+                  >
+                    <TrashIcon className="m-0 p-0" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-10 flex flex-col">
+        <div className="flex flex-row justify-between">
+          <b className="text-base md:text-lg lg:text-xl">
+            {localize('com_ui_vector_store_used_by')}
+          </b>
+          <Button variant="default">
+            <PlusIcon className="h-4 w-4 font-bold" />
+            &nbsp; {localize('com_ui_create_assistant')}
+          </Button>
+        </div>
+        <div className="flex flex-col divide-y">
+          <div className="mt-2 flex flex-row">
+            <div className="w-1/2 text-base md:text-lg lg:w-2/3 lg:text-xl">
+              {localize('com_ui_vector_store_resource')}
+            </div>
+            <div className="w-1/2 text-base md:text-lg lg:w-1/3 lg:text-xl">
+              {localize('com_ui_id')}
+            </div>
+          </div>
+          <div>
+            {tempAssistants.map((assistant, index) => (
+              <div key={index} className="flex flex-row">
+                <div className="w-1/2 content-center lg:w-2/3">{assistant.resource}</div>
+                <div className="flex w-1/2 flex-row lg:w-1/3">
+                  <div className="content-center">{assistant.id}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      {open && <UploadFileModal open={open} onOpenChange={setOpen} />}
+    </div>
+  );
+}
